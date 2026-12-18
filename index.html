@@ -1,0 +1,314 @@
+<!DOCTYPE html>
+<html lang="am">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="referrer" content="strict-origin-when-cross-origin" />
+  <meta name="author" content="Tilahun M." />
+  <title>GAlphaHub — Multi-Language Media, World News & Global Hub</title>
+  <script src="https://telegram.org/js/telegram-web-app.js"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Noto+Sans+Ethiopic:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    :root { --bg:#070b14; --surface:#0f172a; --surface-2:#162038; --border:rgba(255,255,255,0.1); --text:#f8fafc; --muted:#94a3b8; --emerald:#10b981; --gold:#f59e0b; --font-sans:'Inter','Noto Sans Ethiopic',system-ui,sans-serif; }
+    * { box-sizing:border-box; margin:0; padding:0; -webkit-tap-highlight-color:transparent; }
+    body { background:radial-gradient(circle at top,#111c35 0%,#050810 100%); color:var(--text); font-family:var(--font-sans); min-height:100dvh; display:flex; justify-content:center; align-items:center; }
+    .app-shell { width:100%; max-width:450px; height:100dvh; max-height:900px; background:var(--bg); border:1px solid var(--border); display:flex; flex-direction:column; position:relative; overflow:hidden; }
+    @media (min-width:500px) { .app-shell { height:94dvh; border-radius:28px; } }
+    .topbar { padding:12px 14px 10px; background:rgba(15,23,42,0.94); border-bottom:1px solid var(--border); }
+    .topbar-row { display:flex; align-items:center; justify-content:space-between; gap:8px; margin-bottom:10px; }
+    .brand { display:flex; align-items:center; gap:8px; font-weight:800; font-size:1.05rem; }
+    .brand-flag { width:26px; height:26px; border-radius:8px; background:linear-gradient(180deg,#16a34a 0%,#eab308 50%,#dc2626 100%); display:grid; place-items:center; font-size:0.78rem; color:#090d16; }
+    .icon-chip,.currency-select { background:var(--surface-2); border:1px solid var(--border); color:var(--text); padding:6px 9px; border-radius:999px; font-size:0.72rem; font-weight:600; cursor:pointer; }
+    .lang-bar { display:grid; grid-template-columns:repeat(4,1fr); gap:6px; }
+    .lang-btn { background:var(--surface-2); border:1px solid var(--border); color:var(--muted); padding:6px 4px; border-radius:10px; font-family:var(--font-sans); font-size:0.74rem; font-weight:600; cursor:pointer; }
+    .lang-btn.active { background:rgba(245,158,11,0.2); border-color:var(--gold); color:#fff; }
+    .view-container { flex:1; overflow-y:auto; }
+    .view { display:none; height:100%; }
+    .view.active { display:flex; flex-direction:column; }
+    .player-stage { flex:1; display:flex; flex-direction:column; justify-content:space-between; padding:14px; }
+    .stage-controls-top,.section-header { display:flex; justify-content:space-between; align-items:center; gap:8px; }
+    .badge-pill { background:rgba(15,23,42,0.8); border:1px solid rgba(255,255,255,0.14); padding:5px 10px; border-radius:999px; font-size:0.72rem; font-weight:600; display:inline-flex; align-items:center; gap:5px; }
+    .dot-live { width:7px; height:7px; border-radius:50%; background:var(--emerald); }
+    .mini-toggle { background:rgba(15,23,42,0.8); border:1px solid rgba(255,255,255,0.16); color:var(--text); padding:5px 9px; border-radius:999px; font-size:0.72rem; font-weight:600; cursor:pointer; }
+    .mini-toggle.on { background:var(--gold); color:#090d16; border-color:var(--gold); }
+    .visual-center { display:flex; flex-direction:column; align-items:center; text-align:center; gap:12px; padding:10px 6px; }
+    .clip-artwork { width:112px; height:112px; border-radius:28px; background:rgba(15,23,42,0.6); border:1px solid rgba(255,255,255,0.2); display:grid; place-items:center; font-size:3rem; cursor:pointer; }
+    .caption-card { background:rgba(7,11,20,0.84); border:1px solid rgba(255,255,255,0.14); border-radius:18px; padding:12px 14px; width:100%; line-height:1.58; }
+    .caption-primary { font-weight:700; color:#fff; font-size:1rem; }
+    .caption-latin { margin-top:5px; font-size:0.78rem; color:#cbd5e1; font-style:italic; }
+    .player-bottom { display:flex; flex-direction:column; gap:10px; }
+    .scrubber-row { display:flex; align-items:center; gap:8px; font-size:0.72rem; color:#e2e8f0; }
+    .progress-track { flex:1; height:5px; background:rgba(255,255,255,0.2); border-radius:999px; overflow:hidden; }
+    .progress-fill { height:100%; width:0%; background:linear-gradient(90deg,var(--emerald),var(--gold)); }
+    .creator-strip { display:flex; align-items:flex-end; justify-content:space-between; gap:10px; }
+    .creator-handle { font-size:0.78rem; font-weight:700; color:var(--gold); margin-bottom:3px; }
+    .clip-title { font-size:0.92rem; font-weight:700; line-height:1.35; }
+    .action-rail { display:flex; gap:7px; }
+    .rail-btn { width:42px; height:42px; border-radius:14px; background:rgba(15,23,42,0.88); border:1px solid rgba(255,255,255,0.16); color:#fff; display:flex; flex-direction:column; align-items:center; justify-content:center; font-size:0.95rem; cursor:pointer; }
+    .rail-btn span { font-size:0.58rem; font-weight:700; color:var(--muted); }
+    .section-pad { padding:14px; display:flex; flex-direction:column; gap:10px; }
+    .mode-switch { display:grid; grid-template-columns:1fr 1fr; gap:6px; }
+    .mode-btn { background:var(--surface); border:1px solid var(--border); color:var(--muted); padding:7px; border-radius:10px; font-size:0.75rem; font-weight:700; cursor:pointer; }
+    .mode-btn.active { background:rgba(16,185,129,0.2); border-color:var(--emerald); color:#fff; }
+    .date-row { display:none; gap:6px; }
+    .date-row input,.search-input { background:var(--surface); border:1px solid var(--border); color:var(--text); padding:9px 12px; border-radius:12px; font-family:var(--font-sans); font-size:0.84rem; flex:1; }
+    .security-banner { font-size:0.73rem; color:#fde68a; background:rgba(245,158,11,0.1); border:1px solid rgba(245,158,11,0.35); padding:9px 11px; border-radius:12px; line-height:1.45; }
+    .filter-row { display:flex; gap:6px; overflow-x:auto; padding-bottom:2px; }
+    .filter-chip { background:var(--surface); border:1px solid var(--border); color:var(--muted); padding:6px 10px; border-radius:999px; font-size:0.72rem; font-weight:600; white-space:nowrap; cursor:pointer; }
+    .filter-chip.active { background:var(--emerald); color:#04130d; border-color:var(--emerald); }
+    .card { background:var(--surface); border:1px solid var(--border); border-radius:16px; padding:13px; display:flex; flex-direction:column; gap:8px; }
+    .card-top { display:flex; justify-content:space-between; align-items:center; gap:8px; font-size:0.72rem; font-weight:700; color:var(--gold); }
+    .card-headline { font-size:0.94rem; font-weight:700; line-height:1.42; }
+    .card-body { font-size:0.82rem; line-height:1.5; color:#cbd5e1; }
+    .card-footer { display:flex; justify-content:space-between; align-items:center; gap:6px; flex-wrap:wrap; padding-top:7px; border-top:1px solid var(--border); font-size:0.72rem; color:var(--muted); }
+    .btn-sm { background:var(--surface-2); border:1px solid var(--border); color:var(--text); padding:5px 9px; border-radius:8px; font-size:0.72rem; font-weight:600; cursor:pointer; text-decoration:none; }
+    .btn-warn { border-color:rgba(239,68,68,0.5); color:#fca5a5; }
+    .bottom-nav { display:grid; grid-template-columns:repeat(3,1fr); background:rgba(15,23,42,0.96); border-top:1px solid var(--border); padding:8px 10px; }
+    .nav-item { background:none; border:none; color:var(--muted); display:flex; flex-direction:column; align-items:center; gap:3px; font-family:var(--font-sans); font-size:0.72rem; font-weight:600; cursor:pointer; }
+    .nav-item.active { color:var(--gold); }
+    .app-footer { padding:5px 12px 9px; text-align:center; font-size:0.67rem; color:var(--muted); border-top:1px solid var(--border); background:rgba(15,23,42,0.96); }
+    .modal-backdrop { position:absolute; inset:0; background:rgba(3,6,14,0.84); display:none; align-items:flex-end; z-index:50; }
+    .modal-backdrop.open { display:flex; }
+    .modal-sheet { width:100%; background:var(--surface); border-top:1px solid var(--border); border-radius:22px 22px 0 0; padding:18px 16px 24px; display:flex; flex-direction:column; gap:11px; }
+    .modal-header { display:flex; justify-content:space-between; align-items:center; }
+    .close-btn { background:var(--surface-2); border:1px solid var(--border); color:var(--text); width:30px; height:30px; border-radius:50%; cursor:pointer; }
+    .tip-grid { display:grid; grid-template-columns:repeat(3,1fr); gap:8px; }
+    .tip-option { background:var(--surface-2); border:1px solid var(--border); color:var(--text); padding:10px 6px; border-radius:12px; font-weight:700; font-size:0.8rem; cursor:pointer; }
+    .toast { position:absolute; top:106px; left:50%; transform:translateX(-50%); background:#0f172a; border:1px solid var(--gold); color:#fff; padding:7px 14px; border-radius:999px; font-size:0.76rem; font-weight:600; z-index:60; opacity:0; pointer-events:none; transition:opacity 0.2s; }
+    .toast.show { opacity:1; }
+  </style>
+</head>
+<body>
+  <div class="app-shell" id="appShell">
+    <header class="topbar">
+      <div class="topbar-row">
+        <div class="brand"><div class="brand-flag">G</div><span>GAlphaHub</span></div>
+        <div style="display:flex;align-items:center;gap:6px;">
+          <select class="currency-select" id="currencySelect" aria-label="Currency">
+            <option value="ETB">ETB</option><option value="AED">AED</option><option value="GBP">GBP</option>
+            <option value="EUR">EUR</option><option value="USD" selected>USD</option><option value="CAD">CAD</option>
+            <option value="SAR">SAR</option><option value="CHF">CHF</option>
+          </select>
+          <button class="icon-chip" id="tgBadge" style="display:none;">TG Mini</button>
+          <button class="icon-chip" id="openSafetyBtn">Safety</button>
+        </div>
+      </div>
+      <div class="lang-bar">
+        <button class="lang-btn active" data-lang="am">አማርኛ</button>
+        <button class="lang-btn" data-lang="en">English</button>
+        <button class="lang-btn" data-lang="om">Oromoo</button>
+        <button class="lang-btn" data-lang="ti">ትግርኛ</button>
+      </div>
+    </header>
+    <div class="toast" id="toast">Ready</div>
+    <main class="view-container">
+      <section class="view active" id="view-watch">
+        <div class="player-stage" id="playerStage">
+          <div class="stage-controls-top">
+            <div class="badge-pill"><span class="dot-live"></span><span id="trackStatusLabel">Free • አማርኛ</span></div>
+            <button class="mini-toggle on" id="latinBtn">Aa Guide</button>
+          </div>
+          <div class="visual-center">
+            <div class="clip-artwork" id="playTrigger">☕</div>
+            <div class="caption-card">
+              <div class="caption-primary" id="captionPrimary"></div>
+              <div class="caption-latin" id="captionLatin"></div>
+            </div>
+          </div>
+          <div class="player-bottom">
+            <div class="scrubber-row"><span id="timeElapsed">0:00</span><div class="progress-track"><div class="progress-fill" id="progressFill"></div></div><span>0:24</span></div>
+            <div class="creator-strip">
+              <div style="flex:1;min-width:0;"><div class="creator-handle" id="creatorHandle"></div><div class="clip-title" id="clipTitle"></div></div>
+              <div class="action-rail">
+                <button class="rail-btn" id="openTipBtn">☕<span>Tip</span></button>
+                <button class="rail-btn" id="shareTgBtn">✈️<span>TG</span></button>
+                <button class="rail-btn" id="shareWaBtn">💬<span>WA</span></button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+      <section class="view" id="view-news">
+        <div class="section-pad">
+          <div class="section-header"><h2 style="font-size:1rem;">World News Briefs</h2><span class="badge-pill" id="newsLangPill">አማርኛ</span></div>
+          <div class="security-banner">Confirm details on the outbound source outlet.</div>
+          <div id="newsList" style="display:flex;flex-direction:column;gap:10px;"></div>
+        </div>
+      </section>
+      <section class="view" id="view-nearby">
+        <div class="section-pad">
+          <div class="section-header"><h2 style="font-size:1rem;">Global Hub (No Loan Gate)</h2><span class="badge-pill">Cash / Bank OK</span></div>
+          <div class="mode-switch">
+            <button class="mode-btn active" data-mode="live">Live Feed</button>
+            <button class="mode-btn" data-mode="archive">Archive by Date</button>
+          </div>
+          <div class="date-row" id="archiveDateRow">
+            <input type="date" id="fromDateInput" aria-label="From date" />
+            <input type="date" id="toDateInput" aria-label="To date" />
+          </div>
+          <input class="search-input" id="searchInput" type="search" placeholder="Search city, news, or date..." />
+          <div class="security-banner">Verify seller ID, bank settlement, and title/cadaster records before paying.</div>
+          <div class="filter-row" id="sourceFilters">
+            <button class="filter-chip active" data-source="all">All Platforms</button>
+            <button class="filter-chip" data-source="x">X</button><button class="filter-chip" data-source="youtube">YouTube</button>
+            <button class="filter-chip" data-source="facebook">Facebook</button><button class="filter-chip" data-source="tiktok">TikTok</button>
+            <button class="filter-chip" data-source="google">Google</button><button class="filter-chip" data-source="telegram">Telegram</button>
+            <button class="filter-chip" data-source="whatsapp">WhatsApp</button>
+          </div>
+          <div class="filter-row" id="regionFilters">
+            <button class="filter-chip active" data-region="all">All World</button>
+            <button class="filter-chip" data-region="ethiopia">Ethiopia</button><button class="filter-chip" data-region="dubai">Dubai</button>
+            <button class="filter-chip" data-region="uk">UK</button><button class="filter-chip" data-region="europe">Europe</button>
+            <button class="filter-chip" data-region="us">US</button><button class="filter-chip" data-region="china">China</button>
+          </div>
+          <div class="filter-row" id="catFilters">
+            <button class="filter-chip active" data-cat="all">All</button><button class="filter-chip" data-cat="sale">For Sale</button>
+            <button class="filter-chip" data-cat="rent">Rent</button><button class="filter-chip" data-cat="restaurant">Restaurants</button>
+            <button class="filter-chip" data-cat="transit">Transit</button><button class="filter-chip" data-cat="hotel">Hotels</button>
+            <button class="filter-chip" data-cat="car">Cars</button><button class="filter-chip" data-cat="jobs">Jobs</button>
+            <button class="filter-chip" data-cat="news">News</button>
+          </div>
+          <div id="nearbyList" style="display:flex;flex-direction:column;gap:10px;"></div>
+        </div>
+      </section>
+    </main>
+    <nav class="bottom-nav">
+      <button class="nav-item active" data-view="watch"><span>Watch/Listen</span></button>
+      <button class="nav-item" data-view="news"><span>News</span></button>
+      <button class="nav-item" data-view="nearby"><span>Global Hub</span></button>
+    </nav>
+    <footer class="app-footer">GAlphaHub • Made by Tilahun M. • Verify official domain &amp; bot handle before paying</footer>
+    <div class="modal-backdrop" id="tipModal">
+      <div class="modal-sheet">
+        <div class="modal-header"><strong id="tipModalTitle">Optional Creator Tip</strong><button class="close-btn" id="closeTipBtn">✕</button></div>
+        <div class="security-banner">Orders confirm via server webhook only.</div>
+        <div class="tip-grid" id="tipPresetGrid"></div>
+      </div>
+    </div>
+    <div class="modal-backdrop" id="safetyModal">
+      <div class="modal-sheet">
+        <div class="modal-header"><strong>Anti-Scam &amp; Security</strong><button class="close-btn" id="closeSafetyBtn">✕</button></div>
+        <p class="card-body">1. Free access with zero API secrets in browser code.</p>
+        <p class="card-body">2. Cash/bank buyers: verify title/cadaster records and seller ID independently.</p>
+        <p class="card-body">3. Reported listings hidden locally: <span id="reportCount">0</span>.</p>
+        <p class="card-body">4. Made by Tilahun M.</p>
+      </div>
+    </div>
+  </div>
+  <script>
+    const API_BASE = window.GALPHA_API_BASE || 'https://api.galphahub.com';
+    const LANGS = { am:'አማርኛ', en:'English', om:'Afaan Oromoo', ti:'ትግርኛ' };
+    const CURRENCY_CONFIG = { ETB:{symbol:'ETB ',rail:'telebirr',presets:[100,300,1000]}, AED:{symbol:'AED ',rail:'stripe',presets:[15,50,100]}, GBP:{symbol:'£',rail:'stripe',presets:[3,10,25]}, EUR:{symbol:'€',rail:'stripe',presets:[3,10,25]}, USD:{symbol:'$',rail:'stripe',presets:[3,10,25]}, CAD:{symbol:'CA$',rail:'stripe',presets:[5,15,35]}, SAR:{symbol:'SAR ',rail:'stripe',presets:[15,50,100]}, CHF:{symbol:'CHF ',rail:'stripe',presets:[5,15,30]} };
+    const CLIP = { id:'coffee-ceremony', handle:'@selam_addis • Verified', duration:24, gradient:'linear-gradient(160deg,#14532d 0%,#0f172a 55%,#451a03 100%)', title:{am:'የኢትዮጵያ ቡናና የዓለም ገበያ',en:'Ethiopian Coffee & Global Trade',om:'Buna Itoophiyaa fi Gabaa',ti:'ቡን ኢትዮጵያን ዕዳጋን'}, captions:{am:[{text:'ከይርጋጨፌ እስከ ዓለም — በነፃ ያዳምጡ።',latin:'Ke-Yirgachefe eske alem.'}],en:[{text:'Free 4-language audio & captions.',latin:''}],om:[{text:'Sagalee afaan 4n bilisaan dhaggeeffadhaa.',latin:''}],ti:[{text:'ብ4 ቋንቋታት ብነጻ ስምዑ።',latin:''}]} };
+    const NEWS = [{ source:'Reuters / AP', time:'Live', url:'https://www.reuters.com', title:{am:'የዓለም ኢኮኖሚና የንግድ ዜና',en:'Global Trade & Diplomacy Briefing',om:'Gabaasa Daldalaa',ti:'ጸብጻብ ንግድ'}, summary:{am:'በዋናው ምንጭ ያረጋግጡ።',en:'Confirm details on the source outlet.',om:'Madda irratti mirkaneessaa.',ti:'ኣብ ምንጪ ኣረጋግጹ።'} }];
+    const FALLBACK_ITEMS = [{ id:'cn-arc-1', source:'youtube', region:'china', cat:'news', badge:'Archive • 2026-12-10 • YouTube', price:'Free', publishedAt:'2026-12-10T14:00:00Z', title:{am:'የቻይና መግለጫ (Dec 10, 2026)',en:'China Foreign Ministry Briefing (Dec 10, 2026)',om:'Ibsa Chaayinaa (Dec 10, 2026)',ti:'መግለጺ ቻይና (Dec 10, 2026)'}, desc:{am:'የታሪክ መዝገብ።',en:'Archived diplomatic & trade coverage.',om:'Kuusaa seenaa.',ti:'መዝገብ ታሪኽ።'}, url:'https://www.youtube.com/watch?v=AFAtCSMqLqE' }];
+    const state = { lang:'am', currency:'USD', mode:'live', fromDate:'', toDate:'', region:'all', cat:'all', source:'all', query:'', playing:false, elapsed:0, showLatin:true, reported:new Set(), items:FALLBACK_ITEMS };
+    let timer = null;
+    const safeHttpsUrl = (r) => { try { const u=new URL(r); return u.protocol==='https:'?u.toString():'#'; } catch { return '#'; } };
+    const toast = (m) => { const el=document.getElementById('toast'); el.textContent=m; el.classList.add('show'); clearTimeout(el._t); el._t=setTimeout(()=>el.classList.remove('show'),2200); };
+    function renderTipOptions() {
+      const cfg = CURRENCY_CONFIG[state.currency] || CURRENCY_CONFIG.USD;
+      document.getElementById('tipModalTitle').textContent = `Optional Creator Tip (${state.currency} • ${cfg.rail.toUpperCase()})`;
+      const grid = document.getElementById('tipPresetGrid');
+      grid.replaceChildren(...cfg.presets.map((amt) => {
+        const btn = document.createElement('button'); btn.className='tip-option'; btn.textContent=`${cfg.symbol}${amt}`;
+        btn.addEventListener('click', async () => {
+          document.getElementById('tipModal').classList.remove('open');
+          try {
+            const res = await fetch(`${API_BASE}/api/payments/create-order`, { method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify({rail:cfg.rail,currency:state.currency,amount:amt,creatorId:'selam_addis'}) });
+            if (!res.ok) throw new Error();
+            const data = await res.json();
+            if (data.checkoutUrl) window.location.assign(safeHttpsUrl(data.checkoutUrl));
+          } catch { toast('Connect backend API to process checkout'); }
+        });
+        return btn;
+      }));
+    }
+    function renderWatch() {
+      document.getElementById('playerStage').style.background = CLIP.gradient;
+      document.getElementById('trackStatusLabel').textContent = 'Free • ' + LANGS[state.lang];
+      document.getElementById('creatorHandle').textContent = CLIP.handle;
+      document.getElementById('clipTitle').textContent = CLIP.title[state.lang];
+      const cue = CLIP.captions[state.lang][0];
+      document.getElementById('captionPrimary').textContent = cue.text;
+      const lat = document.getElementById('captionLatin'); lat.style.display = state.showLatin && cue.latin ? 'block' : 'none'; lat.textContent = cue.latin;
+      document.getElementById('progressFill').style.width = ((state.elapsed/CLIP.duration)*100)+'%';
+      document.getElementById('timeElapsed').textContent = '0:'+String(Math.floor(state.elapsed)).padStart(2,'0');
+    }
+    function renderNews() {
+      document.getElementById('newsLangPill').textContent = LANGS[state.lang];
+      const box = document.getElementById('newsList');
+      box.replaceChildren(...NEWS.map((n) => {
+        const card=document.createElement('article'); card.className='card';
+        const top=document.createElement('div'); top.className='card-top'; top.append(Object.assign(document.createElement('span'),{textContent:n.source}),Object.assign(document.createElement('span'),{textContent:n.time}));
+        const h=document.createElement('div'); h.className='card-headline'; h.textContent=n.title[state.lang];
+        const b=document.createElement('div'); b.className='card-body'; b.textContent=n.summary[state.lang];
+        const foot=document.createElement('div'); foot.className='card-footer';
+        const a=document.createElement('a'); a.className='btn-sm'; a.href=safeHttpsUrl(n.url); a.target='_blank'; a.rel='noopener noreferrer'; a.textContent='Source';
+        foot.append(Object.assign(document.createElement('span'),{textContent:LANGS[state.lang]}),a); card.append(top,h,b,foot); return card;
+      }));
+    }
+    async function fetchFeed() {
+      const params = new URLSearchParams({ mode:state.mode, q:state.query.trim(), region:state.region, cat:state.cat, source:state.source });
+      if (state.mode === 'archive') { if (state.fromDate) params.set('from',state.fromDate); if (state.toDate) params.set('to',state.toDate); }
+      try {
+        const res = await fetch(`${API_BASE}/api/feed/search?${params.toString()}`);
+        if (!res.ok) throw new Error();
+        const data = await res.json();
+        state.items = Array.isArray(data.items) && data.items.length ? data.items : FALLBACK_ITEMS;
+      } catch { state.items = FALLBACK_ITEMS; }
+      renderNearby();
+    }
+    function renderNearby() {
+      const q = state.query.trim().toLowerCase();
+      const fromTs = state.mode==='archive'&&state.fromDate ? Date.parse(`${state.fromDate}T00:00:00Z`) : null;
+      const toTs = state.mode==='archive'&&state.toDate ? Date.parse(`${state.toDate}T23:59:59Z`) : null;
+      const rows = state.items.filter((item) => {
+        if (state.reported.has(item.id)) return false;
+        if (state.source!=='all' && item.source!==state.source) return false;
+        if (state.region!=='all' && item.region!==state.region) return false;
+        if (state.cat!=='all' && item.cat!==state.cat) return false;
+        const ts = Date.parse(item.publishedAt||'');
+        if (Number.isFinite(fromTs)&&ts<fromTs) return false;
+        if (Number.isFinite(toTs)&&ts>toTs) return false;
+        return !q || `${item.region} ${item.source} ${item.title.en||''} ${item.title.am||''}`.toLowerCase().includes(q);
+      });
+      const box = document.getElementById('nearbyList');
+      box.replaceChildren(...rows.map((item) => {
+        const card=document.createElement('article'); card.className='card';
+        const top=document.createElement('div'); top.className='card-top'; top.append(Object.assign(document.createElement('span'),{textContent:item.badge}),Object.assign(document.createElement('span'),{textContent:item.price}));
+        const h=document.createElement('div'); h.className='card-headline'; h.textContent=item.title[state.lang]||item.title.en;
+        const b=document.createElement('div'); b.className='card-body'; b.textContent=item.desc[state.lang]||item.desc.en;
+        const foot=document.createElement('div'); foot.className='card-footer';
+        const a=document.createElement('a'); a.className='btn-sm'; a.href=safeHttpsUrl(item.url); a.target='_blank'; a.rel='noopener noreferrer'; a.textContent='Open Source';
+        const rep=document.createElement('button'); rep.className='btn-sm btn-warn'; rep.textContent='Report Scam';
+        rep.addEventListener('click', () => { state.reported.add(item.id); document.getElementById('reportCount').textContent=String(state.reported.size); renderNearby(); toast('Hidden & flagged'); });
+        foot.append(a,rep); card.append(top,h,b,foot); return card;
+      }));
+    }
+    document.getElementById('currencySelect').addEventListener('change', (e) => { state.currency=e.target.value; renderTipOptions(); });
+    document.querySelectorAll('.lang-btn').forEach((btn) => btn.addEventListener('click', () => { state.lang=btn.dataset.lang; document.querySelectorAll('.lang-btn').forEach((b)=>b.classList.toggle('active',b===btn)); renderWatch(); renderNews(); renderNearby(); }));
+    document.querySelectorAll('.nav-item').forEach((btn) => btn.addEventListener('click', () => { document.querySelectorAll('.view').forEach((v)=>v.classList.remove('active')); document.getElementById('view-'+btn.dataset.view).classList.add('active'); document.querySelectorAll('.nav-item').forEach((n)=>n.classList.toggle('active',n===btn)); }));
+    document.querySelectorAll('.mode-btn').forEach((btn) => btn.addEventListener('click', () => { state.mode=btn.dataset.mode; document.querySelectorAll('.mode-btn').forEach((b)=>b.classList.toggle('active',b===btn)); document.getElementById('archiveDateRow').style.display=state.mode==='archive'?'flex':'none'; fetchFeed(); }));
+    document.getElementById('fromDateInput').addEventListener('change', (e) => { state.fromDate=e.target.value; fetchFeed(); });
+    document.getElementById('toDateInput').addEventListener('change', (e) => { state.toDate=e.target.value; fetchFeed(); });
+    document.querySelectorAll('#sourceFilters .filter-chip').forEach((btn) => btn.addEventListener('click', () => { state.source=btn.dataset.source; document.querySelectorAll('#sourceFilters .filter-chip').forEach((b)=>b.classList.toggle('active',b===btn)); fetchFeed(); }));
+    document.querySelectorAll('#regionFilters .filter-chip').forEach((btn) => btn.addEventListener('click', () => { state.region=btn.dataset.region; document.querySelectorAll('#regionFilters .filter-chip').forEach((b)=>b.classList.toggle('active',b===btn)); fetchFeed(); }));
+    document.querySelectorAll('#catFilters .filter-chip').forEach((btn) => btn.addEventListener('click', () => { state.cat=btn.dataset.cat; document.querySelectorAll('#catFilters .filter-chip').forEach((b)=>b.classList.toggle('active',b===btn)); fetchFeed(); }));
+    document.getElementById('searchInput').addEventListener('input', (e) => { state.query=e.target.value; fetchFeed(); });
+    document.getElementById('playTrigger').addEventListener('click', () => { state.playing=!state.playing; clearInterval(timer); if (state.playing) timer=setInterval(()=>{ state.elapsed=(state.elapsed+1)%CLIP.duration; renderWatch(); },1000); renderWatch(); });
+    document.getElementById('latinBtn').addEventListener('click', (e) => { state.showLatin=!state.showLatin; e.target.classList.toggle('on',state.showLatin); renderWatch(); });
+    document.getElementById('openTipBtn').addEventListener('click', () => { renderTipOptions(); document.getElementById('tipModal').classList.add('open'); });
+    document.getElementById('closeTipBtn').addEventListener('click', () => document.getElementById('tipModal').classList.remove('open'));
+    document.getElementById('openSafetyBtn').addEventListener('click', () => document.getElementById('safetyModal').classList.add('open'));
+    document.getElementById('closeSafetyBtn').addEventListener('click', () => document.getElementById('safetyModal').classList.remove('open'));
+    document.getElementById('shareTgBtn').addEventListener('click', () => { const deep=`https://t.me/GAlphaHubBot/app?startapp=${CLIP.id}__${state.lang}`; window.open(`https://t.me/share/url?url=${encodeURIComponent(deep)}`,'_blank','noopener,noreferrer'); });
+    document.getElementById('shareWaBtn').addEventListener('click', () => { const link=`${window.location.origin}${window.location.pathname}?lang=${state.lang}`; window.open(`https://wa.me/?text=${encodeURIComponent(link)}`,'_blank','noopener,noreferrer'); });
+    const tg = window.Telegram && window.Telegram.WebApp;
+    if (tg && tg.initData) { tg.ready(); tg.expand(); document.getElementById('tgBadge').style.display='inline-flex'; }
+    renderTipOptions(); renderWatch(); renderNews(); renderNearby();
+  </script>
+</body>
+</html>
